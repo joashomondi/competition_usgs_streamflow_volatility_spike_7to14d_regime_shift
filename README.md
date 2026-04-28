@@ -1,11 +1,26 @@
 ## USGS Streamflow Volatility Spike Risk (Next 7–14 Days)
 
-Kaggle-style competition package built from **USGS NWIS Daily Values** discharge time series.
+Portfolio-ready, Kaggle-style prediction task built from **USGS NWIS Daily Values** discharge time series.
 
-- **Task**: binary classification — predict `pred_vol_spike_next`
-- **Target**: whether the next-window streamflow volatility (log-flow std) will spike (panelized by horizon)
-- **Split**: time-based regime shift (see `dataset_card.md`)
-- **Metric**: composite LogLoss + slice LogLoss + (1 - AUPRC) (see `instruction.md`)
+### What you’re predicting
+- **Task**: binary classification
+- **Predict**: `pred_vol_spike_next` (probability in \([0,1]\))
+- **Target**: `target_vol_spike_next` — future **log-flow volatility** spikes within the next horizon
+- **Panelization**: each (station, day) becomes two examples via `horizon_d ∈ {7,14}`
+
+### Data & evaluation highlights
+- **Rows**: train **66,495**, test **30,808**
+- **Positive rate (train)**: ~**0.097**
+- **Split**: time-based regime shift + deterministic bridge years (details in `dataset_card.md`)
+- **Metric**: composite scorer (LogLoss overall + slice LogLoss + (1 − AUPRC)); see `instruction.md`
+- **Slice**: `slice_summer_lowflow` stresses performance in dry-season low-flow regimes
+
+### Repository contents
+- `train.csv`, `test.csv`, `solution.csv`
+- `sample_submission.csv`, `perfect_submission.csv`
+- `build_dataset.py`, `build_meta.json`
+- `score_submission.py`
+- `instruction.md`, `golden_workflow.md`, `dataset_card.md`
 
 ### Quickstart
 
@@ -13,4 +28,8 @@ Kaggle-style competition package built from **USGS NWIS Daily Values** discharge
 python build_dataset.py
 python score_submission.py --submission-path sample_submission.csv --solution-path solution.csv
 ```
+
+Baseline tips:
+- Treat `station_token` and `horizon_d` as categorical
+- Calibrate probabilities (LogLoss-heavy metric)
 
