@@ -33,3 +33,18 @@ Baseline tips:
 - Treat `station_token` and `horizon_d` as categorical
 - Calibrate probabilities (LogLoss-heavy metric)
 
+### Why this is interesting (and non-trivial)
+- **Volatility is second-order**: you’re forecasting *future variability*, not level.
+- **Horizon tradeoffs**: 7-day volatility is noisier than 14-day; per-horizon calibration can help.
+- **Seasonal confounding**: snowmelt/rain seasons create recurring patterns; the time split tests whether you learned robust signals.
+- **Slice pressure**: `slice_summer_lowflow` stresses dry-season behavior where volatility spikes can be brief and hard to catch.
+
+### Target intuition
+The label answers:
+> “Will the next window’s log-flow volatility jump into an unusually high regime?”
+
+### Source
+USGS NWIS Water Services:
+- `https://waterservices.usgs.gov/`
+- Daily Values endpoint: `https://waterservices.usgs.gov/nwis/dv/`
+
